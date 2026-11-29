@@ -1,58 +1,70 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MediBook — User Manual
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**MediBook** is a web-based medical appointment booking system built with a **Laravel** REST API backend and a **Next.js** frontend. It supports three user roles: **Patient**, **Doctor**, and **Admin**.
 
-## About Laravel
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Getting Started (Running Locally)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. **Backend (Laravel API)** — from `appointmentBook/`:
+   - Configure `.env` (including `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the seeded admin account).
+   - Run migrations and seed the admin user:
+     ```bash
+     php artisan migrate --seed
+     ```
+   - Start the API server (`http://localhost:8000`):
+     ```bash
+     php artisan serve
+     ```
+2. **Frontend (Next.js App)** — from `appointmentBook/frontend/`:
+   - Install dependencies and start the dev server (`http://localhost:3000`):
+     ```bash
+     npm install
+     npm run dev
+     ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 2. Registration & Login
 
-## Learning Laravel
+- **Register (`/register`)**: Select your role (**Patient** or **Doctor**), then enter your Full Name, Email, Pakistani Phone Number (`03XXXXXXXXX`), and Password (minimum 8 characters + confirmation).
+  - *Note:* **Admin** accounts cannot be registered publicly; they are created via the database seeder.
+- **Sign In (`/login`)**: Enter your email and password. You are automatically directed to your role's workspace:
+  - **Patient** → Patient Dashboard (`/patient/dashboard`)
+  - **Approved Doctor** → Doctor Dashboard (`/doctor/dashboard`)
+  - **Pending/Unapproved Doctor** → Doctor Profile (`/doctor/profile`) to complete credentials for admin review
+  - **Admin** → Admin Dashboard (`/admin/dashboard`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 3. Role Guides
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### A. Patient Guide
+- **Dashboard (`/patient/dashboard`)**: Quick overview of your appointments and activity.
+- **Find Doctors (`/patient/doctors`)**: Browse approved doctors, search by name or specialty, and filter by specialization. Click a doctor to view their details and open time slots.
+- **Book an Appointment (`/patient/book-appointment`)**: Select an available future time slot on a doctor's profile, optionally enter a reason for your visit, and submit. New bookings start as **Pending**.
+- **My Appointments (`/patient/appointments`)**: Track appointment statuses (`pending`, `accepted`, `rejected`, `cancelled`). You can **cancel** a `pending` appointment, which frees the time slot for others.
+- **Notifications (`/patient/notifications`)**: Receive updates when requests are sent, accepted, or rejected; mark individual or all notifications as read.
+- **Profile (`/patient/profile`)**: Update your name and phone number.
 
-## Agentic Development
+### B. Doctor Guide
+- **Complete Profile (`/doctor/profile`)**: After registering, fill in your **Qualification**, **Specialization**, **License Number**, **Experience (years)**, **Consultation Fee**, and optional Clinic Address and Bio. An Admin must approve your profile before scheduling unlocks.
+- **Manage Availability (`/doctor/availability`)**: *(Approved doctors only)* Create non-overlapping future time slots by choosing a date, start time, and end time. Only unbooked (`available`) slots can be deleted.
+- **Manage Appointments (`/doctor/appointments`)**: *(Approved doctors only)* Review incoming `pending` requests and **Accept** or **Reject** them. Rejecting automatically releases the slot back to `available` and notifies the patient.
+- **Notifications (`/doctor/notifications`)**: Stay updated on new bookings and status changes.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### C. Admin Guide
+- **Dashboard (`/admin/dashboard`)**: View system totals (patients, total/pending/approved doctors, and appointment counts by status).
+- **Doctors (`/admin/doctors`)**:
+  - View all doctors or filter by approval status.
+  - **Approve** or **Reject** pending doctors (doctors must complete their professional profile before approval).
+  - Create new doctor accounts directly and add availability slots for approved doctors.
+- **Patients (`/admin/patients`)**: View registered patients and create new patient accounts.
+- **Appointments (`/admin/appointments`)**: View all appointments (filterable by status) and **Accept** or **Reject** `pending` appointments (notifies both patient and doctor).
+- **Notifications (`/admin/notifications`)**: View and manage system notifications.
 
-```bash
-composer require laravel/boost --dev
 
-php artisan boost:install
-```
+## 4. Appointment Status Summary
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Status | Meaning | Time Slot State |
+| :--- | :--- | :--- |
+| **Pending** | Booked by patient; awaiting doctor or admin action (patient may cancel) | `booked` |
+| **Accepted** | Confirmed by doctor or admin | `booked` |
+| **Rejected** | Declined by doctor or admin | `available` (released) |
+| **Cancelled** | Cancelled by patient while pending | `available` (released) |
